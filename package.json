@@ -1,0 +1,14 @@
+{
+  "name": "web-ajans-ajanlari",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Web sitesi olmayan işletmeleri bulan, iletişim kuran ve teklif hazırlayan ajan sistemi (onaylı gönderim).",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.110.0"
+  }
+}

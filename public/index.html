@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Ajans Ofisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root{
+  --bg:#edf2ef; --surface:#ffffff; --surface-2:#f4f8f6; --ink:#14201c; --muted:#5a6a64; --line:#d3ddd8;
+  --accent:#0f6e62; --accent-ink:#ffffff; --accent-soft:#dcefeb;
+  --amber:#9a6412; --amber-bg:#fbefd6; --red:#ad3328; --red-bg:#f8e1dd; --green:#2b7636; --green-bg:#dff0e1;
+  --blue:#2b5a99; --blue-bg:#e1eaf6; --chip:#e7eeeb;
+  --f-display:"Pixelify Sans", "Courier New", monospace;
+  --f-body:"Onest", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1614; --surface:#15201d; --surface-2:#1b2724; --ink:#e2ebe7; --muted:#93a49d; --line:#293833;
+  --accent:#43b9a7; --accent-ink:#04231e; --accent-soft:#163631;
+  --amber:#e6ac4c; --amber-bg:#362812; --red:#f07c70; --red-bg:#3b1c19; --green:#70c67d; --green-bg:#173019;
+  --blue:#86aee8; --blue-bg:#18283d; --chip:#22302c; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1614; --surface:#15201d; --surface-2:#1b2724; --ink:#e2ebe7; --muted:#93a49d; --line:#293833;
+  --accent:#43b9a7; --accent-ink:#04231e; --accent-soft:#163631;
+  --amber:#e6ac4c; --amber-bg:#362812; --red:#f07c70; --red-bg:#3b1c19; --green:#70c67d; --green-bg:#173019;
+  --blue:#86aee8; --blue-bg:#18283d; --chip:#22302c; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg); color:var(--ink); font-family:var(--f-body); font-size:14px; line-height:1.5}
+.app{max-width:1440px; margin:0 auto; padding-inline:16px; padding-block:16px 48px; display:grid; gap:14px}
+h1,h2,h3{text-wrap:balance; margin:0}
+h1{font-family:var(--f-display); font-weight:700; font-size:28px; letter-spacing:.5px; line-height:1.1}
+h2{font-size:16px; font-weight:700}
+h3{font-size:14px; font-weight:700}
+button{font:inherit; cursor:pointer}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.top{display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-end; justify-content:space-between}
+.top p{margin:4px 0 0; color:var(--muted)}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.clock{font-family:var(--f-display); font-size:18px; padding:6px 12px; background:var(--surface); border:1px solid var(--line); border-radius:6px; min-width:200px; text-align:center}
+.btn{border:1px solid var(--line); background:var(--surface); color:var(--ink); padding:7px 12px; border-radius:6px; font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+.btn.danger{color:var(--red); border-color:var(--red)}
+.btn.small{padding:4px 9px; font-size:12.5px}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:6px; overflow:hidden}
+.seg button{border:0; background:var(--surface); color:var(--ink); padding:7px 10px; font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.banner{background:var(--amber-bg); color:var(--ink); border:1px dashed var(--amber); padding:8px 12px; border-radius:6px; font-size:13px}
+.banner b{color:var(--amber)}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px}
+.stat{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px 12px}
+.stat .n{font-family:var(--f-display); font-size:24px; line-height:1.1}
+.stat .l{font-size:12px; color:var(--muted); letter-spacing:.3px}
+.stat.warn .n{color:var(--amber)} .stat.bad .n{color:var(--red)} .stat.good .n{color:var(--green)}
+.grid{display:grid; grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); gap:14px; align-items:start}
+@media (max-width:1050px){ .grid{grid-template-columns:minmax(0,1fr)} }
+.stage{display:grid; gap:10px; min-width:0}
+.canvas-wrap{border-radius:8px; overflow:hidden; border:3px solid #22312d; background:#22312d}
+#office{display:block; width:100%; aspect-ratio:960/440; image-rendering:pixelated; cursor:pointer}
+.agents{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px}
+@media (max-width:760px){ .agents{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.agent{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px 10px; text-align:left; color:var(--ink); min-width:0; display:grid; gap:2px}
+.agent[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset}
+.agent .who{display:flex; align-items:center; gap:6px; font-weight:700}
+.agent .dot{width:10px; height:10px; border-radius:2px; flex:none}
+.agent .role{font-size:12px; color:var(--muted)}
+.agent .now{font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.agent-detail{background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:12px 14px; display:grid; gap:8px}
+.agent-detail ul{margin:0; padding-left:18px}
+.queue{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px; display:grid; gap:10px; min-width:0; max-height:calc(100vh - 40px); overflow:auto; position:sticky; top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:1050px){ .queue{position:static; max-height:none} }
+.queue .hint{margin:0; font-size:12.5px; color:var(--muted)}
+.qhead{display:flex; align-items:center; gap:8px}
+.badge{font-family:var(--f-mono); font-size:12px; background:var(--amber-bg); color:var(--amber); border-radius:10px; padding:1px 8px}
+.qitem{border:1px solid var(--line); border-left:4px solid var(--amber); border-radius:6px; padding:10px; display:grid; gap:8px; background:var(--surface-2)}
+.qitem.devir{border-left-color:var(--red)}
+.qitem.anlasma{border-left-color:var(--blue)}
+.qmeta{display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12.5px}
+.qitem textarea{width:100%; min-height:110px; resize:vertical; font:inherit; font-size:13px; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink)}
+.qitem .txt{white-space:pre-wrap; font-size:13px; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:8px}
+.qbtns{display:flex; flex-wrap:wrap; gap:6px}
+.warn{font-size:12.5px; color:var(--amber); background:var(--amber-bg); border-radius:4px; padding:4px 8px}
+.empty{color:var(--muted); font-size:13px; padding:12px; border:1px dashed var(--line); border-radius:6px; text-align:center}
+.pill{display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px; white-space:nowrap; background:var(--chip); color:var(--ink)}
+.pill.amber{background:var(--amber-bg); color:var(--amber)} .pill.red{background:var(--red-bg); color:var(--red)}
+.pill.green{background:var(--green-bg); color:var(--green)} .pill.blue{background:var(--blue-bg); color:var(--blue)}
+.pill.teal{background:var(--accent-soft); color:var(--accent)} .pill.muted{background:var(--chip); color:var(--muted)}
+.tabs{background:var(--surface); border:1px solid var(--line); border-radius:8px; min-width:0}
+.tabs nav{display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--line); padding:6px 6px 0}
+.tabs nav button{border:0; background:none; color:var(--muted); padding:8px 12px; font-weight:600; border-bottom:2px solid transparent}
+.tabs nav button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+.panel{padding:14px; display:grid; gap:12px; min-width:0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:13px}
+th{text-align:left; font-size:11.5px; letter-spacing:.4px; text-transform:uppercase; color:var(--muted); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+td{padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--surface-2)}
+tbody tr[aria-selected="true"]{background:var(--accent-soft)}
+.detail{border:1px solid var(--line); border-radius:6px; padding:12px; display:grid; gap:10px; background:var(--surface-2)}
+.kv{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:6px 16px; font-size:13px}
+.kv div{min-width:0} .kv b{display:block; font-size:11.5px; color:var(--muted); font-weight:600; letter-spacing:.3px; text-transform:uppercase}
+.convo{display:grid; grid-template-columns:minmax(180px,260px) minmax(0,1fr); gap:12px}
+@media (max-width:700px){ .convo{grid-template-columns:minmax(0,1fr)} }
+.clist{display:grid; gap:4px; align-content:start}
+.clist button{text-align:left; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:6px; padding:6px 10px}
+.clist button[aria-pressed="true"]{border-color:var(--accent)}
+.thread{display:grid; gap:8px; background:var(--surface-2); border-radius:6px; padding:12px; min-height:200px; align-content:start}
+.msg{max-width:78%; padding:8px 10px; border-radius:8px; font-size:13px; white-space:pre-wrap}
+.msg.in{background:var(--surface); border:1px solid var(--line); justify-self:start}
+.msg.out{background:var(--accent-soft); justify-self:end}
+.msg.draft{opacity:.65; border:1px dashed var(--amber)}
+.msg small{display:block; color:var(--muted); font-size:11px; margin-top:4px}
+.log{display:grid; gap:2px; max-height:460px; overflow:auto; font-size:13px}
+.log div{display:grid; grid-template-columns:150px 92px minmax(0,1fr); gap:8px; padding:4px 6px; border-bottom:1px solid var(--line)}
+@media (max-width:600px){ .log div{grid-template-columns:minmax(0,1fr)} }
+.form{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px}
+.field{display:grid; gap:4px; min-width:0}
+.field label, .field .lab{font-size:12px; font-weight:600; color:var(--muted)}
+.field input[type=text], .field input[type=number], .field select, .field textarea{font:inherit; font-size:13px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); width:100%}
+.checks{display:flex; flex-wrap:wrap; gap:6px}
+.checks label{display:inline-flex; gap:5px; align-items:center; background:var(--chip); border-radius:12px; padding:2px 10px; font-size:12.5px; color:var(--ink); font-weight:500}
+.err{color:var(--red); font-size:12px}
+.section-title{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.flow{display:grid; gap:10px}
+.flow .step{display:grid; grid-template-columns:38px minmax(0,1fr); gap:10px; align-items:start}
+.flow .ico{width:38px; height:38px; border-radius:6px; display:grid; place-items:center; font-family:var(--f-display); color:#fff; font-size:18px}
+.flow p{margin:2px 0 0; color:var(--muted); font-size:13px; max-width:75ch}
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important} }
+</style>
+<style>body{margin:0}</style>
+</head>
+<body>
+<style>.setup{background:var(--red-bg); border:1px solid var(--red); border-radius:6px; padding:10px 14px; font-size:13px}
+.setup code{font-family:var(--f-mono); background:var(--surface); padding:1px 5px; border-radius:4px}
+.badges{display:flex; flex-wrap:wrap; gap:6px}
+.research{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:end}
+.research .field{min-width:160px}
+.jobs{font-size:12.5px; color:var(--muted); flex-basis:100%}
+.inbound{display:grid; gap:6px}
+.inbound textarea{font:inherit; font-size:13px; padding:8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); min-height:70px}
+a.btn{text-decoration:none; display:inline-block}
+.toast{position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom,0px)); background:var(--ink); color:var(--bg); padding:10px 14px; border-radius:6px; font-size:13px; max-width:420px; z-index:9}
+</style>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Web Ajans Ofisi</h1>
+      <p>Gerçek işletme verisiyle çalışan beş ajan. Giden her mesaj, teklif ve anlaşma senin onayınla gider.</p>
+    </div>
+    <div class="badges" id="badges"></div>
+  </header>
+
+  <div class="setup" id="setup" hidden></div>
+
+  <form class="research" id="researchForm">
+    <div class="field"><label for="rSector">Sektör</label><input type="text" id="rSector" list="sectorList" placeholder="Kuaför" required></div>
+    <datalist id="sectorList"></datalist>
+    <div class="field"><label for="rCity">Şehir / ilçe</label><input type="text" id="rCity" list="cityList" placeholder="İzmir Bornova" required></div>
+    <datalist id="cityList"></datalist>
+    <div class="field" style="min-width:110px"><label for="rMax">En fazla sonuç</label><input type="number" id="rMax" value="10" min="1" max="100"></div>
+    <div class="field"><label for="rSource">Kaynak</label><select id="rSource"><option value="osm">OpenStreetMap (ücretsiz)</option><option value="google">Google Places (anahtar gerekli)</option></select></div>
+    <button class="btn primary" type="submit">Arda’ya aramayı ver</button>
+    <label class="btn" style="display:inline-flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="autoToggle"> Otomatik keşif (Türkiye geneli)</label>
+    <span class="muted" id="autoInfo" style="font-size:12.5px"></span>
+    <div class="jobs" id="jobs"></div>
+  </form>
+
+  <details class="research" id="manualBox" style="display:block">
+    <summary style="cursor:pointer;font-weight:700">İşletmeyi elle ya da listeyle ekle</summary>
+    <p class="muted" style="margin:8px 0;font-size:13px">Google Haritalar’da ya da işletmenin kendi tabelasında/profilinde gördüğün işletmeleri ekle. Numaranın nereden alındığını yazmak zorunlu; kişisel numara ekleme.</p>
+    <form id="manualForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+      <div class="field"><label for="mName">İşletme adı</label><input type="text" id="mName" required></div>
+      <div class="field"><label for="mSector">Sektör</label><input type="text" id="mSector" list="sectorList" required></div>
+      <div class="field"><label for="mCity">Şehir / ilçe</label><input type="text" id="mCity" list="cityList" required></div>
+      <div class="field"><label for="mPhone">İşletme telefonu</label><input type="text" id="mPhone" placeholder="0532 123 45 67"></div>
+      <div class="field" style="min-width:240px"><label for="mSource">Numaranın kaynağı</label><input type="text" id="mSource" placeholder="Google Haritalar işletme profili" required></div>
+      <div class="field" style="min-width:240px"><label for="mUrl">Kaynak bağlantısı (isteğe bağlı)</label><input type="text" id="mUrl" placeholder="https://maps.google.com/..."></div>
+      <button class="btn primary" type="submit">Ekle</button>
+    </form>
+    <div class="field" style="margin-top:12px"><label for="mCsv">Ya da liste yapıştır (her satır: ad; sektör; şehir; telefon; kaynak). Excel’den kopyalayıp yapıştırabilirsin.</label>
+      <textarea id="mCsv" rows="4" style="font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)" placeholder="Kuaför Selma; Kuaför; Bornova İzmir; 0554 975 98 60; Google Haritalar profili"></textarea></div>
+    <div class="qbtns" style="margin-top:8px"><button class="btn" id="mCsvBtn" type="button">Listeyi ekle</button><label class="btn" for="mFile" style="cursor:pointer">CSV dosyası seç</label><input type="file" id="mFile" accept=".csv,.txt" hidden></div>
+  </details>
+
+  <section class="stats" id="stats" aria-label="Özet"></section>
+
+  <main class="grid">
+    <section class="stage">
+      <div class="canvas-wrap"><canvas id="office" aria-label="Ajanların canlı çalıştığı ofis. Bir ajana tıklayınca ayrıntısı açılır."></canvas></div>
+      <div class="agents" id="agents"></div>
+      <div class="agent-detail" id="agentDetail"></div>
+    </section>
+    <aside class="queue" aria-label="Onay masan">
+      <div class="qhead"><h2>Onay masan</h2><span class="badge" id="qcount">0</span></div>
+      <p class="hint">Metni düzenleyip onaylayabilir ya da reddedebilirsin. Onaydan sonra mesaj WhatsApp Masaüstü’nde yazılmış açılır; sen “Gönder”e basarsın, sonra burada “Gönderdim” dersin.</p>
+      <div class="qitem" style="border-left-color:var(--accent)">
+        <b style="font-size:13px">İşletme cevap verdi mi?</b>
+        <select id="replyLead" class="btn small" aria-label="Cevap veren işletme"></select>
+        <textarea id="replyText" rows="3" placeholder="WhatsApp’taki cevabı buraya yapıştır" style="min-height:60px"></textarea>
+        <div class="qbtns"><button class="btn small primary" id="replyBtn">Zeynep’e ver</button></div>
+      </div>
+      <div id="queue" style="display:grid;gap:10px"></div>
+    </aside>
+  </main>
+
+  <section class="tabs">
+    <nav role="tablist">
+      <button role="tab" data-tab="crm" aria-selected="true">CRM</button>
+      <button role="tab" data-tab="convo" aria-selected="false">Konuşmalar</button>
+      <button role="tab" data-tab="log" aria-selected="false">Denetim kaydı</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Ayarlar ve netleştirilecekler</button>
+    </nav>
+    <div class="panel" data-panel="crm">
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>İşletme</th><th>Sektör</th><th>Şehir</th><th>Web sitesi kontrolü</th><th>İletişim kaynağı</th><th>Son temas</th><th>İzin / ret</th><th>Durum</th><th>Sonraki adım</th></tr></thead>
+        <tbody id="crmBody"></tbody>
+      </table></div>
+      <div id="crmDetail"></div>
+    </div>
+    <div class="panel" data-panel="convo" hidden><div class="convo"><div class="clist" id="clist"></div><div class="thread" id="thread"></div></div></div>
+    <div class="panel" data-panel="log" hidden><div class="log" id="log"></div></div>
+    <div class="panel" data-panel="settings" hidden id="settingsPanel"></div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => Number(n).toLocaleString('tr-TR');
+const fmt = iso => iso ? new Date(iso).toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
+const pill = (t, c) => `<span class="pill ${c}">${esc(t)}</span>`;
+const waNum = p => { let d = String(p || '').replace(/\D/g, '').replace(/^0+/, ''); if (/^[2-5]\d{9}$/.test(d)) d = '90' + d; return d; };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 5000); }
+async function api(path, body){
+  const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body || {})});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'İstek başarısız');
+  return d;
+}
+
+const AGENTS = [
+  {id:'arda',   name:'Arda',   role:'İşletme araştırma',  short:'Araştırma',   shirt:'#3f7fbf', hair:'#3b2a1e', skin:'#e8b98f', pants:'#2b3a4a', desk:110,
+   rules:['OpenStreetMap’te (ücretsiz) ya da Google Places’ta seçtiğin sektör ve şehirde arar; kaydında web sitesi olanları baştan atlar.','Kalanlar için işletme adından olası alan adlarını (ör. adkuafor.com) dener; Claude web araması açıksa internette de arar.','Kesin kanıt yoksa kaydı “doğrulanmadı” diye işaretler; işletmeye ait site bulursa eler.']},
+  {id:'ceren',  name:'Ceren',  role:'İletişim araştırma', short:'İletişim',    shirt:'#8e5bb5', hair:'#1f1a17', skin:'#d9a477', pants:'#3a2f4a', desk:290,
+   rules:['Yalnızca işletmenin Google profilinde yayınladığı numarayı kullanır; başka yerden numara toplamaz.','Kaynağı ve bulma tarihini CRM’e yazar.','Cep numarası kişisel olabileceği için kullanmadan önce senin onayını ister.']},
+  {id:'mert',   name:'Mert',   role:'İlk temas',          short:'İlk temas',   shirt:'#d0773a', hair:'#6b4a2b', skin:'#f0c9a0', pants:'#3d3328', desk:470,
+   rules:['Mükerrer numara ve ret listesi kontrolü yapar.','Yapay zekâ ile işletmeye özel, kısa, yanıltıcı olmayan bir taslak yazar; ret yolunu açıkça belirtir.','Her taslak onayına gelir. En fazla 1 takip; sonra kaydı kapatır.']},
+  {id:'zeynep', name:'Zeynep', role:'Gelen mesaj',        short:'Gelen mesaj', shirt:'#2f9e6e', hair:'#8a3b22', skin:'#e2b08a', pants:'#25403a', desk:650,
+   rules:['WhatsApp’tan (ya da panele yapıştırdığın) gelen mesajı yapay zekâ ile sınıflandırır, ihtiyacı not eder.','Ret, yanlış numara, şikâyet, hukuki/silme, ödeme/iade, özel istek, belirsiz kapsamda durur ve sana devreder.','Fiyat uydurmaz; kapsam netleşince Kaan’a verir.']},
+  {id:'kaan',   name:'Kaan',   role:'Teklif ve pazarlık', short:'Teklif',      shirt:'#c9a227', hair:'#222222', skin:'#c98f63', pants:'#3b3522', desk:830,
+   rules:['Yapay zekâ ihtiyaca uyan paketi seçer; fiyatı model değil, ayarlardaki paket belirler (2.000–8.000 TL).','Kapsam, teslim süresi, revizyon, ödeme ve bakımı teklife yazar.','İndirim isteğinde yetkisi yok, sana devreder. Anlaşma mesajı da onayına gelir.']},
+];
+const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
+const ACTOR = {...Object.fromEntries(AGENTS.map(a => [a.id, a.name])), sen:'Sen', sistem:'Sistem', musteri:'Müşteri'};
+const TYPE_LABEL = {ilk:'İlk mesaj taslağı', takip:'Takip mesajı', yanit:'Yanıt taslağı', teklif:'Teklif önerisi', anlasma:'Bağlayıcı anlaşma', devir:'Sana devredildi', iletisim:'Numara kontrolü'};
+const STAGES = {
+  site_kontrol:['Site kontrol ediliyor','blue'], iletisim_bekliyor:['İletişim kontrolü','blue'], iletisim_kontrol:['Numara onayında','amber'],
+  taslak_bekliyor:['Taslak yazılacak','blue'], taslak_onayda:['Taslak onayında','amber'], takip_onayda:['Takip onayında','amber'],
+  mesaj_gonderildi:['Mesaj gönderildi','teal'], yanit_geldi:['Yanıt geldi','teal'], yanit_onayda:['Yanıt onayında','amber'], gorusmede:['Görüşmede','teal'],
+  teklif_hazirlaniyor:['Teklif hazırlanıyor','blue'], teklif_onayda:['Teklif onayında','amber'], teklif_gonderildi:['Teklif gönderildi','teal'],
+  anlasma_onayda:['Anlaşma onayında','amber'], kazanildi:['Kazanıldı','green'], devredildi:['Sana devredildi','red'],
+  ret:['Ret, listeden çıkarıldı','red'], elendi:['Elendi','muted'], kapandi:['Yanıt yok, kapandı','muted'], silindi:['Veriler silindi','muted'],
+};
+const WEB = {yok_dogrulandi:['Yok (doğrulandı)','green'], dogrulanmadi:['Doğrulanmadı','amber'], var:['Var','muted']};
+const stagePill = l => { const [t, c] = STAGES[l.stage] || [l.stage, 'muted']; return pill(t, c); };
+
+let D = null;
+const leadById = id => D.leads.find(l => l.id === id);
+const leadLabel = id => { const l = id && leadById(id); return l ? (l.deleted ? `#${l.id} [silindi]` : `${l.name} (#${l.id})`) : ''; };
+
+const W = 960, H = 440, CORRIDOR = 262;
+const PTS = {crm:{x:165, y:298}, boss:{x:392, y:346}, phone:{x:810, y:338}};
+const target = to => PTS[to] || (AG[to] ? {x:AG[to].desk + 30, y:210} : null);
+const agents = AGENTS.map(a => ({...a, x:a.desk, y:210, path:[], queue:[], bubble:'', bubbleT:0, carry:false, phase:0, status:'Bağlanıyor…'}));
+const AGS = Object.fromEntries(agents.map(a => [a.id, a]));
+let selectedAgent = 'arda';
+const effects = [];
+function route(a, to){ const p = []; if (Math.abs(a.y - CORRIDOR) > 2) p.push({x:a.x, y:CORRIDOR}); if (Math.abs(a.x - to.x) > 2) p.push({x:to.x, y:CORRIDOR}); p.push({...to}); return p; }
+function onAgentEvent(e){
+  const a = AGS[e.agent]; if (!a) return;
+  a.bubble = e.text; a.bubbleT = 6;
+  const t = e.to && target(e.to);
+  if (t){ a.queue.push({to:t, carry:e.carry, text:e.text}, {to:{x:a.desk, y:210}, carry:false, text:''}); }
+  if (e.to === 'phone' && /gönderildi|geldi/i.test(e.text)) effects.push({x:PTS.phone.x, y:PTS.phone.y - 40, text:e.text, t:2.4});
+}
+const busy = a => !/^(Hazır|Yeni arama bekliyor|İncelenecek kayıt yok|Yazılacak taslak yok|Gelen kutusu boş|Teklif bekleyen yok|Onayını bekliyor|Bağlanıyor|.*anahtarı yok)/.test(a.status);
+function update(a, dt){
+  if (!a.path.length && a.queue.length){ const n = a.queue.shift(); a.path = route(a, n.to); a.carry = n.carry; if (n.text){ a.bubble = n.text; a.bubbleT = 6; } }
+  let move = 130 * dt;
+  while (move > 0 && a.path.length){
+    const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy);
+    if (d <= move){ a.x = p.x; a.y = p.y; a.path.shift(); move -= d; } else { a.x += dx / d * move; a.y += dy / d * move; move = 0; }
+  }
+  a.phase = a.path.length ? a.phase + dt * 14 : 0;
+  if (!a.path.length && !a.queue.length) a.carry = false;
+  a.bubbleT -= dt;
+  if (a.bubbleT <= 0) a.bubble = a.status.startsWith('Onayını') || a.status.includes('anahtarı yok') || a.status.startsWith('Hata') ? a.status : (busy(a) ? a.status : '');
+}
+const cv = $('#office'), ctx = cv.getContext('2d');
+function resize(){ const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.max(320, Math.round(r.width * dpr)); cv.height = Math.round(cv.width * H / W); }
+new ResizeObserver(resize).observe(cv);
+const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+function text(t, x, y, size, color, align = 'center'){ ctx.font = `${size}px "Pixelify Sans", monospace`; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); }
+function plant(x, y){ R(x - 8, y - 12, 16, 14, '#8a5a3c'); R(x - 10, y - 14, 20, 4, '#6f4630'); R(x - 10, y - 30, 8, 16, '#3f8f4f'); R(x - 2, y - 36, 8, 22, '#4fa35e'); R(x + 4, y - 28, 8, 14, '#3f8f4f'); }
+function person(x, y, c, phase, carry, sel){
+  x = Math.round(x); y = Math.round(y);
+  const k = 2, P = (dx, dy, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x + dx * k, y + dy * k, w * k, h * k); };
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y, 10, 3, 0, 0, 7); ctx.fill();
+  if (sel){ ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 14, 5, 0, 0, 7); ctx.stroke(); }
+  const l = phase ? Math.sign(Math.sin(phase)) : 0;
+  P(-3, -5, 2, l > 0 ? 4 : 5, c.pants); P(1, -5, 2, l < 0 ? 4 : 5, c.pants);
+  P(-4, -11, 8, 6, c.shirt); P(-5, -11, 1, 5, c.shirt); P(4, -11, 1, 5, c.shirt); P(-5, -6, 1, 1, c.skin); P(4, -6, 1, 1, c.skin);
+  P(-3, -17, 6, 6, c.skin); P(-3, -18, 6, 2, c.hair); P(-3, -16, 1, 2, c.hair); P(2, -16, 1, 2, c.hair);
+  P(-2, -14, 1, 1, '#1b1b1b'); P(1, -14, 1, 1, '#1b1b1b');
+  if (carry){ P(2, -10, 5, 6, '#ffffff'); P(3, -9, 3, 1, '#9aa'); P(3, -7, 3, 1, '#9aa'); }
+}
+function bubble(x, y, t){
+  ctx.font = '600 11px "Onest", sans-serif';
+  let s = t; while (ctx.measureText(s).width > 200 && s.length > 4) s = s.slice(0, -2);
+  if (s !== t) s = s.trimEnd() + '…';
+  const w = ctx.measureText(s).width + 14, h = 20, bx = Math.min(Math.max(x - w / 2, 4), W - w - 4), by = y - 50;
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(bx + 2, by + 2, w, h); ctx.fillStyle = '#fffdf6'; ctx.fillRect(bx, by, w, h);
+  ctx.strokeStyle = '#1f2a27'; ctx.lineWidth = 1.5; ctx.strokeRect(bx + .5, by + .5, w - 1, h - 1);
+  ctx.fillStyle = '#fffdf6'; ctx.fillRect(x - 4, by + h - 1, 8, 5);
+  ctx.fillStyle = '#1f2a27'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(s, bx + 7, by + h / 2 + 1);
+}
+function draw(t){
+  const sc = cv.width / W; ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.imageSmoothingEnabled = false;
+  for (let y = 96; y < H; y += 24) for (let x = 0; x < W; x += 24) R(x, y, 24, 24, ((x + y) / 24) % 2 ? '#cfd8cc' : '#c6d0c3');
+  R(0, CORRIDOR - 18, W, 36, 'rgba(255,255,255,.12)');
+  R(0, 0, W, 96, '#2e4842'); R(0, 88, W, 8, '#243a35'); R(0, 0, W, 6, '#3a5a53');
+  R(18, 26, 280, 40, '#1c2e2a'); R(22, 30, 272, 32, '#f2e6c9'); text('WEB AJANS · CANLI OFİS', 158, 46, 15, '#2e4842');
+  for (const wx of [350, 520]){ R(wx, 16, 120, 58, '#1c2e2a'); R(wx + 4, 20, 112, 50, '#9fd0d8'); R(wx + 4, 52, 112, 18, '#b9e0c6'); R(wx + 58, 20, 4, 50, '#1c2e2a'); for (let i = 0; i < 5; i++) R(wx + 4, 22 + i * 10, 112, 2, 'rgba(255,255,255,.35)'); }
+  R(700, 22, 230, 46, '#141f1c'); R(704, 26, 222, 38, '#0b1513');
+  const d = new Date(); text(d.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit', second:'2-digit'}), 815, 46, 20, live ? '#5fe0b4' : '#e07b5f');
+  plant(26, 130); plant(934, 400); plant(26, 410); plant(600, 420);
+  for (const a of agents){
+    const x = a.desk, working = busy(a);
+    R(x - 56, 118, 112, 36, '#a07a52'); R(x - 56, 154, 112, 16, '#7d5c3c'); R(x - 52, 170, 6, 14, '#5d4430'); R(x + 46, 170, 6, 14, '#5d4430');
+    R(x - 34, 160, 68, 8, '#efe3c4'); text(`${a.name.toUpperCase()} · ${a.short}`, x, 164, 9, '#3c2c1c');
+    R(x - 22, 98, 44, 30, '#1f262b'); R(x - 18, 102, 36, 22, '#163430'); R(x - 4, 128, 8, 6, '#1f262b'); R(x - 12, 132, 24, 3, '#1f262b');
+    if (working){ for (let i = 0; i < 4; i++) R(x - 15, 105 + i * 5, 8 + ((t * 9 + i * 7 + x) % 22), 2, '#5fe0c2'); } else R(x - 15, 105, 10, 2, '#2e6b60');
+    R(x + 26, 126, 16, 10, '#e9e4d8'); R(x - 46, 128, 14, 10, '#d8d0bc');
+  }
+  const nLeads = D ? D.leads.length : 0, nQ = D ? D.queue.length : 0;
+  R(132, 304, 66, 100, '#7d8a91'); R(132, 304, 66, 6, '#95a3aa'); for (let i = 0; i < 3; i++){ R(138, 316 + i * 28, 54, 22, '#6b777d'); R(158, 324 + i * 28, 14, 4, '#c9d1d4'); }
+  R(130, 286, 70, 16, '#efe3c4'); text(`CRM · ${nLeads}`, 165, 294, 11, '#2e4842');
+  person(480, 372, {shirt:'#28433d', hair:'#2a211b', skin:'#e3b48c', pants:'#28433d'}, 0, false, false);
+  R(400, 352, 160, 38, '#7a5a3a'); R(400, 390, 160, 16, '#5c4430'); R(440, 395, 80, 9, '#efe3c4'); text('SEN · ONAY', 480, 400, 9, '#3c2c1c');
+  R(408, 356, 34, 24, '#3b2b1d'); for (let i = 0; i < Math.min(nQ, 8); i++) R(411, 374 - i * 3, 28, 3, i % 2 ? '#ffffff' : '#ece6d6');
+  if (nQ){ R(436, 342, 22, 14, '#c0392b'); text(String(nQ), 447, 349, 11, '#fff'); }
+  R(500, 360, 40, 18, '#20262b'); R(503, 362, 34, 13, '#163430');
+  const unread = D ? D.messages.filter(m => m.dir === 'in' && !m.handled).length : 0;
+  R(770, 352, 84, 36, '#a07a52'); R(770, 388, 84, 12, '#7d5c3c');
+  if (unread){ const r = 14 + (t * 20 % 10); ctx.strokeStyle = 'rgba(95,224,180,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(812, 366, r, 0, 7); ctx.stroke(); }
+  R(800, 354, 22, 26, '#111'); R(802, 357, 18, 20, unread ? '#5fe0b4' : '#2b5f53');
+  if (unread){ R(820, 346, 16, 13, '#c0392b'); text(String(unread), 828, 353, 10, '#fff'); }
+  text(D && D.setup.whatsapp ? 'WHATSAPP (CLOUD API)' : 'WHATSAPP (ELLE)', 812, 412, 10, '#2e4842');
+  const sorted = [...agents].sort((a, b) => a.y - b.y);
+  for (const a of sorted) person(a.x, a.y, a, a.phase, a.carry, a.id === selectedAgent);
+  for (const a of sorted){ text(a.name, a.x, a.y + 9, 10, '#1f2a27'); if (a.bubble) bubble(a.x, a.y, a.bubble); }
+  for (const e of effects){ ctx.globalAlpha = Math.max(0, Math.min(1, e.t)); text(e.text, e.x, e.y - (2.4 - e.t) * 18, 13, '#9ef0c9'); ctx.globalAlpha = 1; }
+  if (!live){ ctx.fillStyle = 'rgba(10,20,18,.5)'; ctx.fillRect(0, 0, W, H); text('SUNUCUYA BAĞLANILAMIYOR', W / 2, H / 2, 26, '#ffffff'); }
+}
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  const hit = agents.find(a => Math.abs(a.x - x) < 16 && y < a.y + 6 && y > a.y - 42);
+  if (hit){ selectedAgent = hit.id; renderAgents(true); renderAgentDetail(); }
+});
+
+function renderTop(){
+  const s = D.setup, set = D.settings;
+  $('#badges').innerHTML = [
+    pill(s.aiLabel + (s.ai ? ' hazır' : ' hazır değil'), s.ai ? 'green' : 'red'),
+    pill(s.webSearch ? 'Site kontrolü: Claude web araması' : 'Site kontrolü: yerel alan adı denemesi', s.webSearch ? 'green' : 'amber'),
+    pill('İşletme kaynağı: OpenStreetMap' + (s.places ? ' + Google Places' : ''), 'green'),
+    pill(s.whatsapp ? 'WhatsApp Cloud API bağlı' : 'WhatsApp: elle gönderim', s.whatsapp ? 'green' : 'amber'),
+    pill('Gönderim: ' + (set.sendMode === 'whatsapp_api' ? 'API' : 'elle'), 'teal'),
+  ].join('');
+  const miss = [];
+  if (!s.ai) miss.push(esc(s.aiProblem) + ' (ajanların düşünmesi için; Ollama’yı açıp modeli indir)');
+  $('#setup').hidden = !miss.length;
+  $('#setup').innerHTML = miss.length ? `<b>Kurulum eksik:</b> ${miss.join(' ve ')} girilmemiş. Klasördeki <code>.env.example</code> dosyasını <code>.env</code> adıyla kopyala, anahtarları yaz ve sunucuyu yeniden başlat. Ayrıntılar README.md’de.` : '';
+  $('#sectorList').innerHTML = set.sectors.map(x => `<option value="${esc(x)}">`).join('');
+  $('#cityList').innerHTML = set.cities.map(x => `<option value="${esc(x)}">`).join('');
+  $('#autoToggle').checked = !!set.autoDiscover;
+  $('#autoInfo').textContent = set.autoDiscover
+    ? `Açık. Sıradaki: ${D.nextDiscovery.sector} · ${D.nextDiscovery.city}. Onay masanda en fazla ${set.maxBacklog} kayıt birikir, günde en fazla ${set.dailyLimit} yeni işletme.`
+    : 'Kapalı. Açarsan Arda 81 ili hedef sektörlerle sırayla tarar.';
+  $('#jobs').innerHTML = D.jobs.length ? 'Son aramalar: ' + D.jobs.slice(0, 5).map(j => `${esc(j.sector)} · ${esc(j.city)}: ${j.status === 'bitti' ? esc(j.info) : j.status === 'calisiyor' ? 'çalışıyor…' : 'sırada'}`).join(' &nbsp;|&nbsp; ') : 'Henüz arama yapılmadı. Bir sektör ve şehir yazıp aramayı başlat.';
+}
+function renderReplyPicker(){
+  const sel = $('#replyLead'), cur = sel.value;
+  const open = D.leads.filter(l => !l.deleted && ['mesaj_gonderildi','gorusmede','teklif_gonderildi','yanit_onayda','teklif_onayda'].includes(l.stage));
+  const html = '<option value="">İşletme seç…</option>' + open.map(l => `<option value="${l.id}">${esc(l.name)} · ${esc(l.phone || '')}</option>`).join('');
+  if (sel.dataset.h !== html){ sel.innerHTML = html; sel.dataset.h = html; sel.value = cur; }
+}
+$('#replyBtn').onclick = async () => {
+  const id = $('#replyLead').value, text = $('#replyText').value.trim();
+  if (!id) return toast('Önce cevap veren işletmeyi seç.');
+  if (!text) return toast('Cevap metni boş.');
+  try { await api(`/api/leads/${id}/inbound`, {text}); $('#replyText').value = ''; toast('Zeynep’e verildi.'); refresh(); } catch (e){ toast(e.message); }
+};
+function renderStats(){
+  const L = D.leads, sent = D.messages.filter(m => m.dir === 'out' && /^Gönderildi/.test(m.status)).length;
+  const items = [['Kayıtlı aday', L.filter(l => !l.deleted).length, ''], ['Elenen', L.filter(l => l.stage === 'elendi').length, ''],
+    ['Onayını bekleyen', D.queue.filter(q => q.type !== 'devir').length, 'warn'], ['Sana devredilen', D.queue.filter(q => q.type === 'devir').length, 'bad'],
+    ['Gönderilen mesaj', sent, ''], ['Ret listesi', D.optoutCount, ''], ['Kazanılan', L.filter(l => l.stage === 'kazanildi').length, 'good']];
+  $('#stats').innerHTML = items.map(([l, n, c]) => `<div class="stat ${c}"><div class="n mono">${n}</div><div class="l">${l}</div></div>`).join('');
+}
+let agentHTML = '';
+function renderAgents(force){
+  const h = agents.map(a => `<button class="agent" data-agent="${a.id}" aria-pressed="${a.id === selectedAgent}"><span class="who"><span class="dot" style="background:${a.shirt}"></span>${a.name}</span><span class="role">${a.role}</span><span class="now" title="${esc(a.status)}">${esc(a.status)}</span></button>`).join('');
+  if (force || h !== agentHTML){ agentHTML = h; $('#agents').innerHTML = h; }
+}
+$('#agents').addEventListener('click', e => { const b = e.target.closest('[data-agent]'); if (b){ selectedAgent = b.dataset.agent; renderAgents(true); renderAgentDetail(); } });
+const logLine = e => `${e.lead_id ? `<b>${esc(leadLabel(e.lead_id))}</b>: ` : ''}${esc(e.text)}`;
+function renderAgentDetail(){
+  const a = AG[selectedAgent], recent = D ? D.audit.filter(e => e.agent === a.id).slice(0, 6) : [];
+  $('#agentDetail').innerHTML = `<div class="section-title"><h3>${a.name} · ${a.role}</h3><span class="muted">Ofiste bir ajana ya da kartlara tıkla</span></div>
+    <ul>${a.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <div><b style="font-size:12px;color:var(--muted)">SON İŞLERİ</b>${recent.length ? recent.map(e => `<div style="font-size:13px"><span class="mono muted">${fmt(e.at)}</span> · ${logLine(e)}</div>`).join('') : '<div class="muted" style="font-size:13px">Henüz kayıt yok.</div>'}</div>`;
+}
+
+const qEls = new Map();
+function renderQueue(){
+  const box = $('#queue');
+  const key = q => q.id + ':' + q.status;
+  const keys = new Set(D.queue.map(key));
+  for (const [k, el] of qEls) if (!keys.has(k)){ el.remove(); qEls.delete(k); }
+  for (const q of D.queue){
+    if (qEls.has(key(q))) continue;
+    const l = leadById(q.lead_id), meta = JSON.parse(q.meta || '{}'), el = document.createElement('div');
+    el.className = 'qitem ' + q.type;
+    const editable = ['ilk','takip','yanit','teklif','anlasma'].includes(q.type) && q.status === 'bekliyor';
+    let btns;
+    if (q.status === 'gonderilecek'){
+      const cep = l && l.phone_type === 'cep', num = l && waNum(l.phone), txt = encodeURIComponent(q.text);
+      btns = `${cep ? `<a class="btn small primary" href="whatsapp://send?phone=${num}&text=${txt}">WhatsApp Masaüstü’nde aç</a><a class="btn small" href="https://web.whatsapp.com/send?phone=${num}&text=${txt}" target="_blank" rel="noopener">WhatsApp Web</a>` : `<span class="warn">Sabit hat: ${esc(l?.phone)} numarasını ara ya da mesajı başka kanaldan ilet</span>`}
+        <button class="btn small" data-act="copy" data-id="${q.id}">Metni kopyala</button><button class="btn small primary" data-act="sent" data-id="${q.id}">Gönderdim</button>`;
+    } else if (q.type === 'devir'){
+      btns = `<button class="btn small primary" data-act="ok" data-id="${q.id}">Devraldım</button>${meta.wipe ? `<button class="btn small danger" data-act="wipe" data-id="${q.id}">Kişisel verileri sil</button>` : ''}`;
+    } else if (q.type === 'iletisim'){
+      btns = `<button class="btn small primary" data-act="ok" data-id="${q.id}">Kurumsal, kullan</button><button class="btn small danger" data-act="no" data-id="${q.id}">Ele</button>`;
+    } else {
+      btns = `<button class="btn small primary" data-act="ok" data-id="${q.id}">${q.type === 'anlasma' ? 'Anlaşmayı onayla' : 'Onayla'}</button><button class="btn small danger" data-act="no" data-id="${q.id}">Reddet</button>`;
+    }
+    el.innerHTML = `<div class="qmeta">${pill(q.status === 'gonderilecek' ? 'Onaylandı, gönder' : TYPE_LABEL[q.type], q.type === 'devir' ? 'red' : q.type === 'anlasma' ? 'blue' : q.status === 'gonderilecek' ? 'green' : 'amber')}
+        <b>${esc(leadLabel(q.lead_id))}</b><span class="muted">${esc(ACTOR[q.agent] || q.agent)} · ${fmt(q.created_at)}</span></div>
+      ${l && l.phone && q.type !== 'devir' ? `<div class="muted" style="font-size:12px">${esc(l.phone)} (${l.phone_type === 'cep' ? 'cep' : 'sabit hat'}) · Kaynak: ${esc(l.contact_source || '—')}</div>` : ''}
+      ${(meta.warn || []).map(w => `<div class="warn">${esc(w)}</div>`).join('')}
+      ${editable ? `<textarea id="q-${q.id}" aria-label="Taslak metni">${esc(q.text)}</textarea>` : `<div class="txt">${esc(q.text)}</div>`}
+      <div class="qbtns">${btns}</div>`;
+    box.appendChild(el); qEls.set(key(q), el);
+  }
+  $('#qcount').textContent = D.queue.length;
+  let empty = box.querySelector('.empty');
+  if (!D.queue.length && !empty){ empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Onay bekleyen bir şey yok. Ajanlar taslak bıraktıkça burada görünecek.'; box.appendChild(empty); }
+  if (D.queue.length && empty) empty.remove();
+}
+$('#queue').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act, q = D.queue.find(x => String(x.id) === id);
+  try {
+    if (act === 'copy'){ try { await navigator.clipboard.writeText(q.text); toast('Kopyalandı.'); } catch { toast('Kopyalanamadı; metni elle seç.'); } return; }
+    if (act === 'wipe' && b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Emin misin? Kalıcı olarak sil'; return; }
+    b.disabled = true;
+    if (act === 'ok'){ const ta = $('#q-' + id); const r = await api(`/api/queue/${id}/approve`, {text: ta ? ta.value : undefined}); if (r.manual) toast('Onaylandı. Şimdi WhatsApp’ı açıp gönder, sonra “Gönderdim”e bas.'); }
+    if (act === 'no') await api(`/api/queue/${id}/reject`);
+    if (act === 'sent'){ await api(`/api/queue/${id}/sent`); toast('Gönderildi olarak kaydedildi.'); }
+    if (act === 'wipe'){ await api(`/api/queue/${id}/wipe`); toast('Kişisel veriler silindi.'); }
+    await refresh();
+  } catch (err){ toast(err.message); b.disabled = false; }
+});
+
+let selectedLead = null;
+function renderCRM(){
+  const rows = D.leads;
+  $('#crmBody').innerHTML = rows.length ? rows.map(l => { const [wt, wc] = WEB[l.web_status] || ['—','muted'];
+    return `<tr data-lead="${l.id}" aria-selected="${l.id === selectedLead}" tabindex="0"><td class="mono">${l.id}</td>
+      <td><b>${esc(l.name)}</b>${l.elim_reason ? `<div class="muted" style="font-size:12px">${esc(l.elim_reason)}</div>` : ''}</td><td>${esc(l.sector)}</td><td>${esc(l.city)}</td><td>${pill(wt, wc)}</td>
+      <td style="min-width:170px">${l.contact_source ? `${esc(l.contact_source)}<div class="muted mono" style="font-size:12px">${fmt(l.contact_found_at)}</div>` : '<span class="muted">—</span>'}</td>
+      <td class="mono" style="white-space:nowrap">${fmt(l.last_contact_at)}</td><td>${esc(l.consent)}${l.opt_out ? ' ' + pill('Ret listesi','red') : ''}</td><td>${stagePill(l)}</td><td style="min-width:150px">${esc(l.next_step || '—')}</td></tr>`; }).join('')
+    : '<tr><td colspan="10" class="muted">Henüz kayıt yok. Yukarıdan bir arama başlat; Arda bulduklarını buraya yazacak.</td></tr>';
+  renderDetail();
+}
+function renderDetail(){
+  const l = selectedLead && leadById(selectedLead), box = $('#crmDetail');
+  if (!l){ box.innerHTML = '<div class="empty">Ayrıntı, mesaj geçmişi ve teklifler için bir satıra tıkla.</div>'; return; }
+  const msgs = D.messages.filter(m => m.lead_id === l.id), offers = D.offers.filter(o => o.lead_id === l.id), notes = D.notes.filter(n => n.lead_id === l.id);
+  const [wt] = WEB[l.web_status] || ['—'];
+  const draft = $('#inText') ? $('#inText').value : '';
+  box.innerHTML = `<div class="detail">
+    <div class="section-title"><h3>${esc(l.name)} <span class="mono muted">#${l.id}</span></h3>${stagePill(l)}${l.maps_url ? `<a href="${esc(l.maps_url)}" target="_blank" rel="noopener">Google Haritalar’da aç</a>` : ''}</div>
+    <div class="kv">
+      <div><b>Sektör / şehir</b>${esc(l.sector)} · ${esc(l.city)}</div><div><b>Adres</b>${esc(l.address || '—')}</div>
+      <div><b>Web sitesi kontrolü</b>${wt} · <span class="mono muted">${fmt(l.web_checked_at)}</span><div class="muted" style="font-size:12px">${esc(l.web_detail || '')}</div></div>
+      <div><b>Telefon</b>${l.phone ? `<span class="mono">${esc(l.phone)}</span> (${l.phone_type === 'cep' ? 'cep' : l.phone_type === 'sabit' ? 'sabit hat' : '—'})` : '—'}</div>
+      <div><b>İletişim kaynağı ve tarihi</b>${esc(l.contact_source || '—')} · <span class="mono">${fmt(l.contact_found_at)}</span></div>
+      <div><b>İzin / ret</b>${esc(l.consent)}${l.opt_out ? ' (ret listesinde)' : ''}</div><div><b>Son temas</b>${fmt(l.last_contact_at)}</div>
+      <div><b>Takip</b>${l.followups} / ${D.settings.maxFollowUps}</div><div><b>Sonraki adım</b>${esc(l.next_step || '—')}</div>
+      ${l.handoff_reason ? `<div><b>Devir nedeni</b>${esc(l.handoff_reason)}</div>` : ''}
+    </div>
+    ${offers.length ? `<div><b style="font-size:12px;color:var(--muted)">TEKLİFLER</b>${offers.map(o => `<div style="font-size:13px">${esc(o.package_name)} · <span class="mono">${money(o.price)} ${esc(o.currency)}</span> (${esc(o.vat)}) · ${esc(o.status)} · <span class="mono muted">${fmt(o.created_at)}</span></div>`).join('')}</div>` : ''}
+    ${notes.length ? `<div><b style="font-size:12px;color:var(--muted)">GÖRÜŞME NOTLARI</b>${notes.map(n => `<div style="font-size:13px"><span class="mono muted">${fmt(n.created_at)}</span> · ${esc(n.text)}</div>`).join('')}</div>` : ''}
+    <div><b style="font-size:12px;color:var(--muted)">MESAJ GEÇMİŞİ</b>${msgs.length ? msgs.map(m => `<div style="font-size:13px"><span class="mono muted">${fmt(m.sent_at || m.created_at)}</span> · ${m.dir === 'out' ? 'Biz' : 'İşletme'} · ${esc(m.status)}: ${esc(m.text.length > 140 ? m.text.slice(0, 140) + '…' : m.text)}</div>`).join('') : '<div class="muted" style="font-size:13px">Mesaj yok.</div>'}</div>
+    ${l.deleted ? '' : `<div class="inbound"><label for="inText" style="font-size:12px;font-weight:600;color:var(--muted)">MÜŞTERİNİN YANITINI YAPIŞTIR (elle gönderim modunda)</label><textarea id="inText" placeholder="İşletmenin WhatsApp’tan yazdığı mesaj">${esc(draft)}</textarea>
+      <div class="qbtns"><button class="btn small primary" id="inBtn">Zeynep’e ver</button><button class="btn small danger" id="wipeBtn">Silme talebi: kişisel verileri sil</button></div></div>`}
+  </div>`;
+  const ib = $('#inBtn'); if (ib) ib.onclick = async () => { try { await api(`/api/leads/${l.id}/inbound`, {text:$('#inText').value}); $('#inText').value = ''; toast('Zeynep’e verildi.'); refresh(); } catch (e){ toast(e.message); } };
+  const wb = $('#wipeBtn'); if (wb) wb.onclick = async () => { if (wb.dataset.sure !== '1'){ wb.dataset.sure = '1'; wb.textContent = 'Emin misin? Kalıcı olarak sil'; return; } await api(`/api/leads/${l.id}/delete`); toast('Silindi.'); refresh(); };
+}
+const pickLead = e => { const tr = e.target.closest('[data-lead]'); if (tr){ selectedLead = Number(tr.dataset.lead); renderCRM(); } };
+$('#crmBody').addEventListener('click', pickLead);
+$('#crmBody').addEventListener('keydown', e => { if (e.key === 'Enter') pickLead(e); });
+
+let convoLead = null;
+function renderConvo(){
+  const ids = [...new Set(D.messages.map(m => m.lead_id))], list = ids.map(leadById).filter(Boolean);
+  if (!convoLead && list.length) convoLead = list[0].id;
+  $('#clist').innerHTML = list.length ? list.map(l => `<button data-c="${l.id}" aria-pressed="${l.id === convoLead}"><b>${esc(l.name)}</b><br><span class="muted" style="font-size:12px">${(STAGES[l.stage] || [l.stage])[0]}</span></button>`).join('') : '<div class="empty">Henüz konuşma yok.</div>';
+  const l = convoLead && leadById(convoLead);
+  $('#thread').innerHTML = l ? D.messages.filter(m => m.lead_id === l.id).map(m => `<div class="msg ${m.dir}${/^Taslak/.test(m.status) ? ' draft' : ''}">${esc(m.text)}<small>${fmt(m.sent_at || m.created_at)} · ${esc(m.status)}</small></div>`).join('') : '<div class="muted">Soldan bir konuşma seç.</div>';
+}
+$('#clist').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b){ convoLead = Number(b.dataset.c); renderConvo(); } });
+function renderLog(){
+  $('#log').innerHTML = D.audit.map(e => `<div><span class="mono muted">${fmt(e.at)}</span><span>${pill(ACTOR[e.agent] || e.agent, e.agent === 'sen' ? 'amber' : e.agent === 'sistem' ? 'red' : 'teal')}</span><span>${logLine(e)}</span></div>`).join('');
+}
+
+const CHECK = [
+  ['sektor','Hedef sektörler', s => s.sectors.join(', ')], ['sehir','Hedef şehirler', s => s.cities.join(', ')],
+  ['paket','Paket içerikleri', s => s.packages.map(p => `${p.name} ${money(p.price)}`).join(' · ')], ['para','Para birimi ve vergi', s => `${s.currency}, ${s.vat}`],
+  ['odeme','Ödeme planı', s => s.payment], ['teslim','Teslim süresi', s => `${s.deliveryDays} iş günü`], ['revizyon','Revizyon sayısı', s => `${s.revisions} tur`],
+  ['bakim','Bakım / hosting kapsamı', s => s.maintenance], ['ornek','Örnek işler', s => s.portfolio], ['crm','Kullanılacak CRM', () => 'Bu paneldeki yerel CRM (data/crm.db)'],
+  ['oto','Otomatik gönderilebilecek mesajlar', () => 'Hiçbiri; hepsi onayına gelir'],
+];
+let settingsOpen = false;
+function renderSettings(){
+  const s = D.settings, done = CHECK.filter(c => s.confirmed?.[c[0]]).length;
+  const f = (k, l, type = 'text') => `<div class="field"><label for="f-${k}">${l}</label><input type="${type}" id="f-${k}" data-s="${k}" value="${esc(s[k])}"></div>`;
+  $('#settingsPanel').innerHTML = `
+  <div class="section-title"><h3>Netleştirilecekler</h3><span class="muted">${done}/${CHECK.length} onaylandı. Varsayılan değerleri kendi bilgilerinle değiştir ve işaretle.</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Konu</th><th>Şu anki değer</th><th>Onay</th></tr></thead><tbody>
+    ${CHECK.map(([k, l, fn]) => `<tr style="cursor:default"><td><b>${l}</b></td><td>${esc(fn(s))}</td><td><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="ck-${k}" data-ck="${k}" ${s.confirmed?.[k] ? 'checked' : ''}> ${s.confirmed?.[k] ? pill('Onayladım','green') : pill('Varsayılan','amber')}</label></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="form">
+    ${f('senderName','Mesajlardaki imza (adın)')}${f('businessName','İşletme / marka adın')}
+    <div class="field"><label for="f-sectors">Hedef sektörler (virgülle)</label><input type="text" id="f-sectors" data-list="sectors" value="${esc(s.sectors.join(', '))}"></div>
+    <div class="field"><label for="f-cities">Hedef şehirler (virgülle)</label><input type="text" id="f-cities" data-list="cities" value="${esc(s.cities.join(', '))}"></div>
+    <div class="field"><label for="f-vat">Vergi durumu</label><select id="f-vat" data-s="vat">${['KDV hariç','KDV dahil','Fatura kesilmiyor'].map(x => `<option ${s.vat === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    ${f('payment','Ödeme planı')}${f('deliveryDays','Teslim süresi (iş günü)','number')}${f('revisions','Revizyon sayısı','number')}
+    ${f('maintenance','Bakım / hosting kapsamı')}${f('portfolio','Örnek işler (link ya da açıklama)')}
+    ${f('dailyLimit','Otomatik keşif: günlük en fazla yeni işletme','number')}${f('maxBacklog','Otomatik keşif: onay masasında en fazla bekleyen','number')}
+    ${f('followUpDays','Takip için bekleme (gün)','number')}${f('maxFollowUps','En fazla takip mesajı','number')}${f('retentionDays','Kapanan kayıtlarda veri saklama (gün)','number')}
+    <div class="field"><label for="f-sendMode">Gönderim yöntemi</label><select id="f-sendMode" data-s="sendMode"><option value="elle" ${s.sendMode === 'elle' ? 'selected' : ''}>Elle (kendi WhatsApp’ımdan)</option><option value="whatsapp_api" ${s.sendMode === 'whatsapp_api' ? 'selected' : ''} ${D.setup.whatsapp ? '' : 'disabled'}>WhatsApp Cloud API</option></select></div>
+    ${f('waTemplateName','Cloud API ilk temas şablonu (Meta’da onaylı)')}${f('waTemplateLang','Şablon dili (ör. tr, en_US)')}
+    <div class="field"><label for="f-waTemplateVars">Şablondaki {{1}} değişkeni</label><select id="f-waTemplateVars" data-s="waTemplateVars"><option value="yok" ${s.waTemplateVars !== 'isletme_adi' ? 'selected' : ''}>Yok (ör. hello_world)</option><option value="isletme_adi" ${s.waTemplateVars === 'isletme_adi' ? 'selected' : ''}>İşletme adı</option></select></div>
+  </div>
+  <div class="section-title"><h3>Paketler</h3><span class="muted">Fiyat 2.000–8.000 TL aralığında olmalı. Kaan yalnızca bu paketlerden teklif verir.</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Paket</th><th>Fiyat (TL)</th><th>En fazla sayfa</th><th>Kapsam</th></tr></thead><tbody>
+    ${s.packages.map((p, i) => `<tr style="cursor:default"><td><input type="text" id="pk-n-${i}" data-pk="${i}" data-f="name" value="${esc(p.name)}" style="width:120px"></td>
+      <td><input type="number" id="pk-p-${i}" data-pk="${i}" data-f="price" value="${p.price}" min="2000" max="8000" step="100" style="width:100px"></td>
+      <td><input type="number" id="pk-m-${i}" data-pk="${i}" data-f="maxPages" value="${p.maxPages}" min="1" style="width:70px"></td>
+      <td><input type="text" id="pk-d-${i}" data-pk="${i}" data-f="desc" value="${esc(p.desc)}" style="width:100%;min-width:260px"></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="qbtns"><button class="btn primary" id="saveSettings">Ayarları kaydet</button></div>`;
+  $('#saveSettings').onclick = saveSettings;
+  $('#settingsPanel').querySelectorAll('[data-ck]').forEach(c => c.onchange = saveSettings);
+}
+async function saveSettings(){
+  const s = structuredClone(D.settings), P = $('#settingsPanel');
+  P.querySelectorAll('[data-s]').forEach(i => { s[i.dataset.s] = i.type === 'number' ? Number(i.value) : i.value; });
+  P.querySelectorAll('[data-list]').forEach(i => { s[i.dataset.list] = i.value.split(',').map(x => x.trim()).filter(Boolean); });
+  P.querySelectorAll('[data-pk]').forEach(i => { const p = s.packages[Number(i.dataset.pk)]; p[i.dataset.f] = i.type === 'number' ? Number(i.value) : i.value; });
+  s.confirmed = {...(s.confirmed || {})}; P.querySelectorAll('[data-ck]').forEach(c => s.confirmed[c.dataset.ck] = c.checked);
+  try { await api('/api/settings', s); toast('Ayarlar kaydedildi.'); await refresh(); renderSettings(); } catch (e){ toast(e.message); }
+}
+
+document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  settingsOpen = t.dataset.tab === 'settings';
+  if (settingsOpen) renderSettings();
+  if (t.dataset.tab === 'convo') renderConvo();
+});
+$('#researchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await api('/api/research', {sector:$('#rSector').value, city:$('#rCity').value, max:$('#rMax').value, source:$('#rSource').value}); toast('Arama Arda’ya verildi.'); refresh(); } catch (err){ toast(err.message); }
+});
+$('#autoToggle').onchange = async e => {
+  try { await api('/api/settings', {...D.settings, autoDiscover: e.target.checked}); toast(e.target.checked ? 'Otomatik keşif açıldı.' : 'Otomatik keşif kapatıldı.'); refresh(); }
+  catch (err){ toast(err.message); e.target.checked = !e.target.checked; }
+};
+async function addManual(items){
+  try {
+    const r = await api('/api/leads/manual', {items});
+    toast(`${r.added} işletme eklendi.` + (r.skipped.length ? ` Eklenmeyen: ${r.skipped.slice(0, 3).join(' | ')}${r.skipped.length > 3 ? ' …' : ''}` : ''));
+    refresh(); return r.added;
+  } catch (err){ toast(err.message); return 0; }
+}
+$('#manualForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const n = await addManual([{name:$('#mName').value, sector:$('#mSector').value, city:$('#mCity').value, phone:$('#mPhone').value, source:$('#mSource').value, url:$('#mUrl').value}]);
+  if (n){ $('#mName').value = ''; $('#mPhone').value = ''; $('#mUrl').value = ''; }
+});
+function parseList(text){
+  return text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+    .map(l => l.split(l.includes(';') ? ';' : l.includes('\t') ? '\t' : ',').map(x => x.trim()))
+    .filter(c => !/^(ad|isim|işletme)/i.test(c[0] || ''))
+    .map(([name, sector, city, phone, source]) => ({name, sector, city, phone, source}));
+}
+$('#mCsvBtn').onclick = async () => { const items = parseList($('#mCsv').value); if (!items.length) return toast('Liste boş.'); if (await addManual(items)) $('#mCsv').value = ''; };
+$('#mFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { $('#mCsv').value = rd.result; toast('Dosya okundu; kontrol edip “Listeyi ekle”ye bas.'); }; rd.readAsText(f, 'utf-8'); e.target.value = ''; };
+
+let live = false;
+async function refresh(){
+  try {
+    D = await (await fetch('/api/state')).json(); live = true;
+    for (const a of agents) a.status = D.status[a.id] || a.status;
+    renderTop(); renderStats(); renderReplyPicker(); renderQueue(); renderCRM(); renderLog(); renderAgents(); renderAgentDetail();
+    if (!$('[data-panel=convo]').hidden) renderConvo();
+    if (settingsOpen && !$('#settingsPanel').innerHTML) renderSettings();
+  } catch { live = false; }
+}
+const es = new EventSource('/events');
+es.addEventListener('change', refresh);
+es.addEventListener('agent', e => onAgentEvent(JSON.parse(e.data)));
+es.addEventListener('status', e => { const st = JSON.parse(e.data); for (const a of agents) a.status = st[a.id] || a.status; renderAgents(); live = true; });
+es.onerror = () => { live = false; };
+es.onopen = () => { live = true; refresh(); };
+
+let last = performance.now();
+function frame(now){ const dt = Math.min(0.1, (now - last) / 1000); last = now; agents.forEach(a => update(a, dt)); for (const e of effects) e.t -= dt; while (effects.length && effects[0].t <= 0) effects.shift(); draw(now / 1000); requestAnimationFrame(frame); }
+resize(); renderAgents(true); renderAgentDetail(); refresh(); requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
