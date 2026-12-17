@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🤖 Web Ajans Ajanları
+# 🤖 Web Agency Agents
 
-### Yerel İşletmeler İçin Çok Ajanlı CRM
+### Multi-Agent CRM for Local Businesses
 
-Web sitesi olmayan yerel işletmeleri gerçek verilerle bulan, iletişim bilgisini doğrulayan,
-kişiye özel mesaj ve teklif hazırlayan, gelen yanıtları değerlendiren bir yapay zekâ ekibi.
+An AI team that finds local businesses without a website using real data, verifies their contact details,
+drafts personalized messages and offers, and evaluates incoming replies.
 
 ![Node.js](https://img.shields.io/badge/Node.js_22-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
@@ -15,91 +15,94 @@ kişiye özel mesaj ve teklif hazırlayan, gelen yanıtları değerlendiren bir 
 </div>
 
 > [!IMPORTANT]
-> **Hiçbir ajan kendi başına mesaj göndermez.** Giden her mesaj, teklif ve anlaşma önce onay masasına düşer.
+> **No agent ever sends a message on its own.** Every outgoing message, offer and deal lands on the approval desk first.
 
 ---
 
-## 👥 Ajan Ekibi
+## 👥 The Agent Team
 
-| Ajan | Görev | Kaynak |
+| Agent | Role | Source |
 |---|---|---|
-| 🔎 **Arda** | İşletme araştırma | OpenStreetMap (ücretsiz) veya Google Places API; panelden elle ya da CSV ile ekleme |
-| ✅ **Ceren** | İletişim doğrulama | Kaynak kaydındaki numara; kaynak ve tarih kaydedilir, cep numaraları onaya düşer |
-| ✉️ **Mert** | İlk temas | Mükerrer kayıt ve ret listesi kontrolü, ardından kişiye özel taslak (en fazla 1 takip) |
-| 📥 **Zeynep** | Gelen mesajlar | WhatsApp Cloud API webhook'u veya panele yapıştırılan yanıtlar; sınıflandırma ve devretme |
-| 💼 **Kaan** | Teklif ve pazarlık | İhtiyaca uygun paket seçimi; fiyatı model değil, ayarlardaki paket fiyatı belirler |
+| 🔎 **Arda** | Business research | OpenStreetMap (free) or Google Places API; manual or CSV import from the panel |
+| ✅ **Ceren** | Contact verification | Number from the source record; source and date are logged, mobile numbers require approval |
+| ✉️ **Mert** | First contact | Duplicate and opt-out checks, then a personalized draft (at most one follow-up) |
+| 📥 **Zeynep** | Inbound messages | WhatsApp Cloud API webhook or replies pasted into the panel; classification and hand-off |
+| 💼 **Kaan** | Offers & negotiation | Picks the right package; prices come from the configured packages, never from the model |
 
-## ✨ Özellikler
+## ✨ Features
 
-- 🗄️ Yerel SQLite CRM, denetim kaydı ve ret listesi
-- 🛡️ KVKK uyumlu silme talebi ve otomatik saklama süresi temizliği
-- 🧠 Yerel (Ollama) veya bulut (Claude) dil modeli seçimi
-- 💬 Elle gönderim modu ya da WhatsApp Business Cloud API entegrasyonu
+- 🗄️ Local SQLite CRM with audit log and opt-out list
+- 🛡️ KVKK (Turkish GDPR) compliant deletion requests and automatic retention cleanup
+- 🧠 Choice of local (Ollama) or cloud (Claude) language model
+- 💬 Manual sending mode or WhatsApp Business Cloud API integration
 
-## 🚀 Kurulum
+## 🚀 Installation
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-Windows'ta ikinci komut yerine `copy .env.example .env` kullanın. Ardından `.env` dosyasını doldurun:
+On Windows, use `copy .env.example .env` for the second command. Then fill in `.env`:
 
-| Değişken | Açıklama |
+| Variable | Description |
 |---|---|
-| `AI_PROVIDER` | `ollama` (varsayılan, ücretsiz) veya `claude` |
-| `OLLAMA_MODEL` | Varsayılan `qwen3.5:9b` (`ollama pull qwen3.5:9b`) |
-| `ANTHROPIC_API_KEY` | İsteğe bağlı; `AI_PROVIDER=claude` veya `WEB_CHECK=claude` için |
-| `GOOGLE_PLACES_API_KEY` | İsteğe bağlı; boşsa OpenStreetMap kullanılır |
-| `WHATSAPP_*` | İsteğe bağlı; boşsa elle gönderim modu |
+| `AI_PROVIDER` | `ollama` (default, free) or `claude` |
+| `OLLAMA_MODEL` | Defaults to `qwen3.5:9b` (`ollama pull qwen3.5:9b`) |
+| `ANTHROPIC_API_KEY` | Optional; for `AI_PROVIDER=claude` or `WEB_CHECK=claude` |
+| `GOOGLE_PLACES_API_KEY` | Optional; falls back to OpenStreetMap when empty |
+| `WHATSAPP_*` | Optional; manual sending mode when empty |
 
-Başlatmak için `npm start` komutunu çalıştırın veya Windows'ta `baslat.bat` dosyasına çift tıklayın.
+Start with `npm start`, or double-click `baslat.bat` on Windows.
 
-Panel: **http://localhost:3000**
+Dashboard: **http://localhost:3000**
 
-## 📖 Kullanım
+## 📖 Usage
 
-1. **Ayarlar** sekmesinde paketleri, ödeme, teslim ve bakım koşullarını girin.
-2. Sektör ve şehir yazın (örn. *Kuaför, İzmir Bornova*) ve aramayı başlatın.
-3. Onay masasındaki numara kontrollerini, mesajları ve teklifleri inceleyip onaylayın.
-4. Elle gönderim modunda mesajı WhatsApp'ta açıp kendiniz gönderin; gelen yanıtı CRM kaydına yapıştırın.
+1. In the **Settings** tab, enter your packages, payment, delivery and maintenance terms.
+2. Type a sector and city (e.g. *Hair salon, İzmir Bornova*) and start the search.
+3. Review and approve number checks, messages and offers on the approval desk.
+4. In manual mode, open the message in WhatsApp and send it yourself; paste incoming replies into the CRM record.
 
 ## 💬 WhatsApp Cloud API
 
-- İşletmenin başlattığı mesajlarda Meta onaylı şablon zorunludur; serbest metin yalnızca müşterinin son mesajından sonraki 24 saat içinde gönderilebilir.
-- Webhook adresi `/webhook`'tur. Dışarı açmak için bir tünel kullanın, örneğin `cloudflared tunnel --url http://localhost:3000`.
-- İmza doğrulaması için `WHATSAPP_APP_SECRET` mutlaka girilmelidir.
+- Business-initiated messages require a Meta-approved template; free-form text is allowed only within 24 hours of the customer's last message.
+- The webhook endpoint is `/webhook`. Expose it with a tunnel, e.g. `cloudflared tunnel --url http://localhost:3000`.
+- `WHATSAPP_APP_SECRET` must be set for signature verification.
 
-## ⚖️ Hukuki Notlar (Türkiye)
+## ⚖️ Legal Notes (Türkiye)
 
 > [!CAUTION]
-> Bu bölüm hukuki görüş değildir; kullanmadan önce teyit edin.
+> This section is not legal advice; verify before use.
 
-- **6563 sayılı Kanun / İYS:** Her mesajda ret yolu belirtilir; ret yazanlar kalıcı olarak listeden çıkarılır.
-- **KVKK:** Cep numaraları onaya düşer, silme talebi tek tuşla uygulanır, ret listesinde yalnızca hash tutulur.
-- **Google Maps Platform:** Elenen Places kayıtları en geç 30 günde temizlenir.
+- **Law No. 6563 / IYS:** Every message includes an opt-out path; anyone who opts out is permanently removed.
+- **KVKK:** Mobile numbers require approval, deletion requests are applied with one click, and the opt-out list stores only hashes.
+- **Google Maps Platform:** Discarded Places records are purged within 30 days.
 
-## 📁 Proje Yapısı
+## 📁 Project Structure
 
 ```
 ├── src/
-│   ├── server.js      panel sunucusu, onay/gönderim akışı, webhook
-│   ├── agents.js      beş ajanın mantığı
-│   ├── db.js          CRM veritabanı, ret listesi, denetim kaydı
-│   ├── llm.js         dil modeli katmanı (Ollama / Claude)
-│   ├── sitecheck.js   web sitesi kontrolü
-│   ├── osm.js         OpenStreetMap araması
+│   ├── server.js      dashboard server, approval/sending flow, webhook
+│   ├── agents.js      logic of the five agents
+│   ├── db.js          CRM database, opt-out list, audit log
+│   ├── llm.js         language model layer (Ollama / Claude)
+│   ├── sitecheck.js   website check
+│   ├── osm.js         OpenStreetMap search
 │   ├── places.js      Google Places API
 │   └── whatsapp.js    WhatsApp Cloud API
 └── public/
-    └── index.html     yönetim paneli
+    └── index.html     admin dashboard
 ```
 
-`data/crm.db` ilk çalıştırmada otomatik oluşturulur ve depoya eklenmez.
+`data/crm.db` is created automatically on first run and is not committed.
 
-## 📄 Lisans
+> [!NOTE]
+> The dashboard and agent messages are in Turkish, as the system targets businesses in Türkiye.
 
-[MIT](LICENSE) lisansı ile dağıtılmaktadır.
+## 📄 License
+
+Distributed under the [MIT](LICENSE) License.
 
 ---
 
